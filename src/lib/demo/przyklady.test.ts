@@ -6,7 +6,7 @@ import { computeCircuits, computeRcdGroups } from "@/lib/panel/circuits";
 import { buildCableRoutes, estimateRoutesByFloor, findPanel, findPanels, spreadOverlappingRoutes } from "@/lib/panel/loads";
 import { DEFAULT_ELEMENT_SCALE, elementRenderScale } from "@/lib/symbolScale";
 import { ODSUNIECIE_TRASY } from "@/lib/panel/routing";
-import { computeCosts } from "@/lib/costs";
+import { computeCosts, kosztorysRows, pozycjeBezCeny } from "@/lib/costs";
 import { gniazdoPodwojne, SANITARY_FIXTURES } from "@/lib/elements";
 import { glyphBoxSize } from "@/lib/glyphs";
 import { checkPlan } from "@/lib/planCheck";
@@ -140,6 +140,17 @@ describe.each(PRZYKLADY.map((x) => [x.id] as const))('przykład „%s"', (id) =>
     // Klucz CENNIKA, nie typ elementu: `oswietlenie`/`kinkiet`/`oswietlenieZewn`
     // wpadają razem do pozycji „oprawa" (patrz `TYPE_TO_PRICE_KEY` w costs.ts).
     expect(quantities.oprawa).toBeGreaterThan(0);
+  });
+
+  it("kosztorys przykładu nie ma pozycji „Bez ceny” — pokazuje sumę kompletną", () => {
+    // Przegląd 21.11.2026, pkt 2: przykład pokazowy kończył się „RAZEM — sam materiał”
+    // z kilkoma pozycjami poza sumą (SPD, RCD typu B, oprawy…). Cennik przykładu
+    // (`cenyPrzykladu`) ma wyceniać wszystko, co jego kosztorys liczy.
+    const circuits = computeCircuits(payload.draft.elements, payload.draft.roomShapes);
+    const { quantities } = computeCosts(payload.draft.elements, circuits, computeRcdGroups(circuits), {
+      aparaty: payload.panelDevices,
+    });
+    expect(pozycjeBezCeny(kosztorysRows(quantities, payload.prices))).toEqual([]);
   });
 
   it("każde pomieszczenie ma drzwi do KOMUNIKACJI, a nie do sąsiada", () => {

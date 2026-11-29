@@ -27,14 +27,15 @@ test("podsumowanie z kwotą brutto stoi na górze, bez przewijania, i zgadza si�
   await otworz(page);
   const gora = page.getByTestId("podsumowanie-kosztorysu");
   await expect(gora).toBeInViewport();
-  await expect(gora).toContainText("RAZEM brutto — sam materiał");
+  // Przykład ma cennik kompletny (`cenyPrzykladu`, przegląd 21.11.2026, pkt 2), więc suma
+  // obejmuje robociznę i nic nie stoi poza nią.
+  await expect(gora).toContainText("RAZEM brutto");
+  await expect(gora).not.toContainText("sam materiał");
 
   const kwotaGora = (await gora.locator(".text-copper").textContent())!.trim();
   const kwotaDol = (await page.locator("tfoot tr").last().locator("td").last().textContent())!.trim();
   expect(kwotaGora).toBe(kwotaDol);
-  // 5, nie 4: przykład ma ogranicznik przepięć dołożony ręcznie, a aparaty ręczne
-  // celowo nie mają ceny domyślnej (przegląd 12.11.2026, pkt 4).
-  await expect(gora).toContainText(/Bez ceny\s*5 pozycji — poza sumą/);
+  await expect(gora).not.toContainText("Bez ceny");
 });
 
 test("wartości w tabeli z polskim przecinkiem dziesiętnym", async ({ page }) => {
@@ -66,7 +67,12 @@ test("pozycje w grupach z sumą częściową; suma grup = netto", async ({ page 
 test("pozycje bez ceny są oznaczone w samym wierszu", async ({ page }) => {
   await otworz(page);
   const bez = page.locator("tr[data-bez-ceny]");
-  await expect(bez).toHaveCount(5); // z ogranicznikiem przepięć przykładu
+  // Cennik przykładu jest kompletny — lukę robimy tak, jak zrobiłby ją użytkownik,
+  // który chce kosztorysu bez robocizny: zeruje jej cenę.
+  await expect(bez).toHaveCount(0);
+  await page.getByLabel(/^Cena jednostkowa: Robocizna/).fill("0");
+  await expect(bez).toHaveCount(1);
+  await expect(page.getByTestId("podsumowanie-kosztorysu")).toContainText("RAZEM brutto — sam materiał");
   await expect(bez.filter({ hasText: "Robocizna" })).toContainText("Bez ceny — nie wchodzi do sumy");
 });
 
