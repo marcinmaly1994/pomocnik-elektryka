@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mapa strony dla wyszukiwarek. Aplikacja jest jednostronicowa, wiec bez tej listy
+  robot znalazlby tylko te adresy, do ktorych dotrze klikajac - a kalkulatory
+  i protokoly to najlepsze wejscia z wyszukiwarki ("kalkulator spadku napiecia").
+
+  Lista jest pisana recznie; pilnuje jej src/lib/mapaStrony.test.ts - nowy
+  kalkulator albo protokol bez wpisu tutaj wywali testy.
+  Bez <lastmod>: data wpisywana z reki szybko klamie, a Google ignoruje niewiarygodne.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pomocnikelektryka.pl/</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/moc</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/obwod</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/gGWkladka</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/spadek</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/dlugosc</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/impedancja</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/zwarcie</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/petla</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/uziemienieTT</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/uziom</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/rcd</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/peN</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/bilansFaz</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/kompensacja</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/silnik</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/spd</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/pv</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/ev</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/kalkulatory/oswietlenie</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/ogledziny</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/ciaglosc</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/izolacja</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/petla</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/rcd</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/uziemienie</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/protokoly/odgromowa</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/prywatnosc</loc></url>
+  <url><loc>https://pomocnikelektryka.pl/regulamin</loc></url>
+</urlset>

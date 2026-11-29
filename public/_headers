@@ -18,9 +18,21 @@
 #
 # frame-ancestors 'none' zastępuje X-Frame-Options (nowoczesne przeglądarki czytają to
 # pierwsze), ale zostawiamy oba: starsze znają tylko X-Frame-Options.
+#
+# Strict-Transport-Security: przeglądarka, która raz weszła na stronę, przez rok nie
+# spróbuje już zwykłego http:// — nawet gdy ktoś wpisze adres bez https. Świadomie BEZ
+# includeSubDomains i preload: subdomena send. służy wysyłce poczty, a wpis na listę
+# preload jest praktycznie nieodwracalny. Oba można dołożyć później, cofnąć — nie.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://wqfwrulbtpjgyyjubxud.supabase.co blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+
+# Udostępnione projekty to cudze rzuty wysłane linkiem — nie mają trafić do wyników
+# wyszukiwania, nawet jeśli ktoś opublikuje link. Nagłówek, a nie zakaz w robots.txt,
+# bo robotowi z zakazem wejścia nagłówka nie da się pokazać (patrz robots.txt).
+/udostepnione/*
+  X-Robots-Tag: noindex
