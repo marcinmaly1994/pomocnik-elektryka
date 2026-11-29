@@ -65,6 +65,8 @@ import { useWygaszenieKrawedzi } from "@/hooks/useWygaszenieKrawedzi";
 import { PasekKroku } from "@/components/nawigacja/PasekKroku";
 import { WERSJA_BUILDU } from "virtual:wersja-buildu";
 import { zLiczba } from "@/lib/liczby";
+import { useMetaStrony } from "@/hooks/useMetaStrony";
+import { META_ZAKLADEK } from "@/lib/metaStrony";
 
 /**
  * KAŻDA zakładka ładowana leniwie — nigdy nie widać więcej niż jednej naraz.
@@ -506,6 +508,9 @@ export default function App() {
   // go używają: kalkulatory i protokoły.
   const [route, nawiguj] = useRoute();
   const tab = route.tab;
+  // Tytuł karty i opis strony dla zakładek bez podstron. Kalkulatory i protokoły ustawiają
+  // je same, bo tylko one wiedzą, który kalkulator albo protokół jest otwarty.
+  useMetaStrony(tab === "kalkulatory" || tab === "protokoly" ? null : META_ZAKLADEK[tab]);
   const setTab = (t: AppTab) => nawiguj(t);
 
   // Adres, którego nie dało się rozpoznać, pokazuje stronę startową — więc niech i

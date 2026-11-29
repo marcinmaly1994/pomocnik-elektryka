@@ -14,6 +14,8 @@ import { LIMIT_ZAPISOW } from "@/lib/dokumenty";
 import type { ProtocolKey } from "@/types";
 import { useRoute } from "@/hooks/useRoute";
 import { dopasujParam } from "@/lib/routing";
+import { useMetaStrony } from "@/hooks/useMetaStrony";
+import { metaProtokolu } from "@/lib/metaStrony";
 import { waskiEkran } from "@/lib/design";
 import { Button } from "@/components/ui/button";
 
@@ -205,6 +207,7 @@ export function ProtocolsTab() {
 
   // Definicja zależy od układu sieci z nagłówka (TT/IT zmieniają kryterium pętli i uziemienia).
   const def = definicjaProtokolu(active, header.uklad);
+  useMetaStrony(metaProtokolu(def.title, def.norm));
   const state = protocols[active] ?? { rows: [] };
   const rows = state.rows;
   // `wpisany` to to, co stoi w polu; `limit` — wobec czego naprawdę oceniamy (przycięte do

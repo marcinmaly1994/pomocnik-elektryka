@@ -5,6 +5,13 @@ import { adresPlikuUdostepnienia } from "@/lib/supabase";
 import { sciezkaPliku, type Udostepnienie } from "@/lib/udostepnianie";
 import { zaladujPdfjs } from "@/lib/pdf/pdfjs";
 import { downloadPdfBytes } from "@/lib/pdf/download";
+import { useMetaStrony } from "@/hooks/useMetaStrony";
+import type { MetaStrony } from "@/lib/metaStrony";
+
+const META_PODGLADU: MetaStrony = {
+  tytul: "Udostępniona dokumentacja instalacji",
+  opis: "Dokumentacja instalacji elektrycznej udostępniona linkiem z pomocnikelektryka.pl.",
+};
 
 /**
  * Strona udostępnionej dokumentacji (F14 z audytu 5.11.2026) — tylko do odczytu.
@@ -15,6 +22,9 @@ import { downloadPdfBytes } from "@/lib/pdf/download";
  * Nic tu nie dotyka `localStorage` ani magazynu projektu.
  */
 export function PodgladUdostepnienia({ udostepnienie }: { udostepnienie: Udostepnienie }) {
+  // Bez tego karta odbiorcy nosiłaby tytuł strony głównej, jakby ktoś przysłał mu
+  // reklamę serwisu zamiast dokumentacji.
+  useMetaStrony(META_PODGLADU);
   const [stan, setStan] = useState<"laduje" | "gotowe" | "brak" | "blad">("laduje");
   const [stron, setStron] = useState(0);
   const bajtyRef = useRef<Uint8Array | null>(null);
