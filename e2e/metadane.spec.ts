@@ -72,17 +72,16 @@ test("pliki statyczne sa serwowane, a nie lapane przez przekierowanie SPA", asyn
   expect(wymiary).toEqual({ w: 1200, h: 630 });
 });
 
-test("robots blokuje wyszukiwarki, ale przepuszcza podglad linku", async ({ request }) => {
+test("robots wpuszcza wyszukiwarki i wskazuje mape strony", async ({ request }) => {
   const tekst = await (await request.get("/robots.txt")).text();
+  expect(tekst).toMatch(/User-agent: \*\s*\nAllow: \//);
+  expect(tekst).toContain("Sitemap: https://pomocnikelektryka.pl/sitemap.xml");
 
-  // Adres tymczasowy (*.pages.dev) nie ma byc indeksowany, zeby nie konkurowal
-  // pozniej z docelowa domena.
-  expect(tekst).toMatch(/User-agent: \*\s*\nDisallow: \//);
-
-  // ...ale karta podgladu ma dzialac, bo aplikacja rozchodzi sie dzis linkiem.
-  for (const bot of ["facebookexternalhit", "Twitterbot", "LinkedInBot", "Slackbot", "WhatsApp"]) {
-    expect(tekst, bot).toContain(`User-agent: ${bot}`);
-  }
+  // Mapa musi przyjsc jako XML, a nie jako index.html z przekierowania SPA —
+  // wtedy Search Console odrzuca ja jako nieczytelna.
+  const mapa = await request.get("/sitemap.xml");
+  expect(mapa.status()).toBe(200);
+  expect(await mapa.text()).toContain("<urlset");
 });
 
 /**
