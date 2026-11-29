@@ -1,0 +1,55 @@
+# Podtrzymanie projektu Supabase na darmowym planie.
+#
+# Darmowy projekt Supabase jest USYPIANY po tygodniu bez ruchu. Uśpiony przestaje
+# odpowiadać: logowanie, zapis w chmurze i udostępnianie linkiem przestają działać,
+# dopóki ktoś ręcznie nie wybudzi go w panelu. Tak było 5.11.2026 (host projektu
+# zwracał NXDOMAIN). Po publicznym starcie nie może się to zdarzyć tylko dlatego,
+# że przez tydzień nikt akurat nie zalogował się na konto.
+#
+# Co 3 dni wysyłamy jedno zapytanie, które naprawdę dochodzi do bazy (nie tylko do
+# bramki API): odczyt tabeli `projects` kluczem publicznym. RLS zwraca na nie pustą
+# listę, więc niczego nie zdradza ani nie zmienia. 3 dni zamiast 6, żeby jedno nieudane
+# uruchomienie (awaria GitHuba, opóźnienie harmonogramu) nie wystarczyło do uśpienia.
+#
+# Klucz i adres biorą się z .env.example: oba są jawne z założenia (patrz komentarz
+# tamże), więc nie potrzeba tu sekretów.
+#
+# UWAGA: GitHub wyłącza harmonogramy w publicznym repozytorium po 60 dniach bez
+# żadnego commita. Przy dłuższej przerwie w pracy trzeba je włączyć ręcznie
+# (Actions → ten workflow → Enable workflow) albo zrobić dowolny commit.
+name: Supabase — podtrzymanie
+
+on:
+  schedule:
+    # 06:17 UTC co 3 dni. Nieokrągła minuta: na pełnych godzinach harmonogramy
+    # GitHuba są najbardziej zatłoczone i najczęściej się spóźniają.
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Zapytanie do bazy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Odczyt tabeli projects (RLS → pusta lista)
+        run: |
+          URL=$(grep '^VITE_SUPABASE_URL=' .env.example | cut -d= -f2-)
+          KLUCZ=$(grep '^VITE_SUPABASE_ANON_KEY=' .env.example | cut -d= -f2-)
+          # Kilka prób: chwilowy błąd sieci nie ma zgłaszać alarmu, ale uśpiony
+          # projekt (DNS nie odpowiada albo 5xx) ma skończyć się CZERWONYM przebiegiem,
+          # bo o nieudanym przebiegu z harmonogramu GitHub wysyła maila.
+          for proba in 1 2 3; do
+            KOD=$(curl -s -o /tmp/odp.json -w '%{http_code}' --max-time 30 \
+              "$URL/rest/v1/projects?select=id&limit=1" \
+              -H "apikey: $KLUCZ" -H "Authorization: Bearer $KLUCZ" || echo 000)
+            echo "Próba $proba: HTTP $KOD"
+            if [ "$KOD" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::Supabase nie odpowiada (HTTP $KOD). Sprawdź w panelu, czy projekt nie jest uśpiony (Paused) — jeśli tak, kliknij Restore."
+          exit 1

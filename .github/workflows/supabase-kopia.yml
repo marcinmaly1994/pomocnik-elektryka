@@ -1,0 +1,97 @@
+# Cotygodniowa kopia zapasowa bazy Supabase — ZASZYFROWANA.
+#
+# Darmowy plan Supabase nie robi żadnych kopii. Bez tego automatu awaria, pomyłka
+# w panelu albo skasowany projekt oznaczałyby utratę wszystkich kont i projektów
+# w chmurze, bez możliwości odtworzenia.
+#
+# DLACZEGO SZYFROWANIE JEST OBOWIĄZKOWE: repozytorium jest PUBLICZNE, a artefakty
+# przebiegów w publicznym repozytorium może pobrać każdy zalogowany na GitHubie.
+# Kopia zawiera adresy e-mail i skróty haseł użytkowników oraz ich projekty — jawna
+# byłaby wyciekiem danych osobowych. Dlatego w artefakcie ląduje WYŁĄCZNIE plik .gpg,
+# a niezaszyfrowane pliki nie opuszczają maszyny przebiegu.
+#
+# Sekrety repozytorium (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     — adres połączenia „Session pooler” z panelu Supabase
+#                         (przycisk Connect). NIE „Direct connection”: ta działa tylko
+#                         po IPv6, a maszyny GitHuba go nie mają.
+#   KOPIA_HASLO         — hasło do szyfrowania. Bez niego kopii NIE DA SIĘ odczytać —
+#                         trzymać poza GitHubem (menedżer haseł).
+#
+# Co obejmuje: role, schemat i dane bazy (w tym konta z `auth`). NIE obejmuje plików
+# z magazynu (PDF-y udostępnione linkiem) — te użytkownik może udostępnić ponownie.
+# Odtwarzanie: docs/kopie-zapasowe.md.
+name: Supabase — kopia bazy
+
+on:
+  schedule:
+    # Niedziela 03:41 UTC — najmniejszy ruch, nieokrągła minuta (patrz podtrzymanie).
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Dwie kopie naraz nic nie dają, a dublują połączenia z małą bazą darmowego planu.
+concurrency:
+  group: supabase-kopia
+  cancel-in-progress: false
+
+jobs:
+  kopia:
+    name: Zrzut, szyfrowanie, artefakt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      KOPIA_HASLO: ${{ secrets.KOPIA_HASLO }}
+    steps:
+      - name: Sprawdź sekrety
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$KOPIA_HASLO" ]; then
+            echo "::error::Brak sekretu SUPABASE_DB_URL albo KOPIA_HASLO — patrz komentarz na górze pliku."
+            exit 1
+          fi
+          # Za krótkie hasło da się zgadnąć, a kopia leży w publicznym miejscu.
+          if [ ${#KOPIA_HASLO} -lt 20 ]; then
+            echo "::error::KOPIA_HASLO ma mniej niż 20 znaków — kopia leży publicznie, hasło musi być mocne."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Zrzut bazy (role, schemat, dane)
+        run: |
+          mkdir -p kopia
+          # CLI uruchamia pg_dump w kontenerze w wersji pasującej do serwera, więc
+          # nie trzeba pilnować zgodności wersji Postgresa na maszynie przebiegu.
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f kopia/role.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f kopia/schemat.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f kopia/dane.sql --use-copy --data-only
+
+      - name: Podsumowanie (same nazwy tabel i liczby wierszy, bez danych)
+        run: |
+          # Log przebiegu też jest publiczny — wypisujemy wyłącznie liczby, żeby było
+          # widać, że kopia nie jest pusta i obejmuje konta (auth.users).
+          awk '/^COPY /{t=$2; n=0; next} /^\\\.$/{if(t){printf "%-45s %d\n", t, n}; t=""; next} t{n++}' kopia/dane.sql | tee podsumowanie.txt
+          grep -q 'auth"\?\."\?users' podsumowanie.txt || { echo "::error::W kopii nie ma tabeli auth.users"; exit 1; }
+          grep -q 'projects' podsumowanie.txt || { echo "::error::W kopii nie ma tabeli projects"; exit 1; }
+          ls -l kopia
+
+      - name: Szyfrowanie (AES-256) i usunięcie jawnych plików
+        run: |
+          NAZWA="kopia-bazy-$(date -u +%Y-%m-%d)"
+          echo "NAZWA=$NAZWA" >> "$GITHUB_ENV"
+          tar -czf - kopia | gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --pinentry-mode loopback --passphrase-fd 3 -o "$NAZWA.tar.gz.gpg" 3<<<"$KOPIA_HASLO"
+          rm -rf kopia
+          ls -l "$NAZWA.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAZWA }}
+          path: ${{ env.NAZWA }}.tar.gz.gpg
+          # Maksimum dla artefaktów w publicznym repozytorium — 13 tygodniowych kopii.
+          retention-days: 90
+          if-no-files-found: error
