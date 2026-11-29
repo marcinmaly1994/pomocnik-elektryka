@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type L
 import { useCalculatorsStore, type CalcId, type TrybObwodu } from "@/store/useCalculatorsStore";
 import { useRoute } from "@/hooks/useRoute";
 import { dopasujParam } from "@/lib/routing";
+import { useMetaStrony } from "@/hooks/useMetaStrony";
+import { META_ZAKLADEK, metaKalkulatora } from "@/lib/metaStrony";
 import { EkranStartowy, ListaKalkulatorow, SzukajkaKalkulatorow, WyborKalkulatoraMobile } from "./NawigacjaKalkulatorow";
 import { filtruj, type GrupaId } from "@/lib/calc/grupy";
 
@@ -239,6 +241,7 @@ export function CalculatorsTab() {
   // `null` przy ekranie startowym — patrz `activeCalc` wyżej. Tytuły kart czytają
   // z tego obiektu, więc renderują się tylko razem z wybranym kalkulatorem.
   const active = CALC_LIST.find((c) => c.id === activeCalc) ?? CALC_LIST[0];
+  useMetaStrony(activeCalc ? metaKalkulatora(active.label, active.desc) : META_ZAKLADEK.kalkulatory);
 
   return (
     /*
