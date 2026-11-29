@@ -7,7 +7,7 @@
  */
 export const USLUGODAWCA = {
   /** Imię i nazwisko albo nazwa działalności wraz z NIP-em. */
-  nazwa: "[imię i nazwisko albo nazwa firmy prowadzącej serwis]",
+  nazwa: "Marcin Dworecki",
   /** Adres, pod który realnie trafi „proszę o usunięcie moich danych" i reklamacja.
    *  Nie jest to skrzynka, tylko przekierowanie (Cloudflare Email Routing) na prywatny
    *  adres — z punktu widzenia czytelnika bez różnicy, ale warto wiedzieć, że odpowiedź
