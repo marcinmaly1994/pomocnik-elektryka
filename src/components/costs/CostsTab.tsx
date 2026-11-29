@@ -483,7 +483,10 @@ export function CostsTab() {
                   // 13 z 32 pól przy 375 px, wszystkie przy 320 px), a kolumna ceny miała
                   // zapas kilkudziesięciu pikseli. Pole wartości dzieli miejsce z krzyżykiem
                   // cofania, a „zł" stoi w podpisie pola, nie obok liczby.
-                  className={`grid grid-cols-[1.07fr_0.62fr_1.43fr] gap-x-1.5 gap-y-1.5 border-b border-border p-3 last:border-0 md:table-row md:p-0 ${
+                  // Potem 1,07 : 0,62 : 1,43 przycięło z kolei CENĘ: czterocyfrowa („2500”
+                  // za wallbox, „1400” za RCD typu B) nie mieściła się przy 320 px. Teraz
+                  // przy 320 px: ilość 64 px, cena 56 px (mieści „12500”), wartość 101 px.
+                  className={`grid grid-cols-[0.92fr_0.82fr_1.38fr] gap-x-1.5 gap-y-1.5 border-b border-border p-3 last:border-0 md:table-row md:p-0 ${
                     bezCeny(r) ? "bg-[#FDF6EF]" : "md:hover:bg-slate-50"
                   }`}
                   data-bez-ceny={bezCeny(r) || undefined}

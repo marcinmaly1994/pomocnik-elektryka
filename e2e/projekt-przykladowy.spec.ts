@@ -203,7 +203,12 @@ test("kosztorys nie podaje ceny materiału jako ceny instalacji", async ({ page 
   // Domyślny cennik ma `robocizna: 0`, więc suma jest kwotą za SAM MATERIAŁ — i ma
   // się tak podpisać. Wcześniej stało pod nią „RAZEM brutto", a laik wynosił z całej
   // aplikacji liczbę kilkakrotnie zaniżoną względem tego, co zapłaci.
+  //
+  // Przykład ma od 29.11.2026 cennik kompletny, z robocizną (`cenyPrzykladu`) — więc
+  // najpierw zwykła suma, a stan „sam materiał” odtwarzamy jak użytkownik: zerując cenę.
   const stopka = page.locator("tfoot");
+  await expect(stopka).not.toContainText("sam materiał");
+  await page.getByLabel(/^Cena jednostkowa: Robocizna/).fill("0");
   await expect(stopka).toContainText("RAZEM brutto — sam materiał");
   await expect(stopka).toContainText("To jest cena materiału, nie cena instalacji.");
 

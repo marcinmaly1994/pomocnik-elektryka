@@ -85,6 +85,32 @@ export function przyklejDoScian(
 }
 
 /**
+ * Ceny pozycji, które w `DEFAULT_PRICES` celowo stoją na ZERZE — ale tylko w przykładach.
+ *
+ * W zwykłym projekcie zero to jawne pytanie „uzupełnij” (rozrzut cen jest za duży, żeby
+ * zgadywać — audyt 4.11.2026, P3). W przykładzie pokazowym te same zera robiły z kosztorysu
+ * „RAZEM — sam materiał” z siedmioma pozycjami poza sumą, w tym SPD i RCD typu B, czyli
+ * pokazywały niepełny kosztorys jako wzór (przegląd 21.11.2026, pkt 2). Przykład ma pokazać,
+ * jak wygląda kosztorys KOMPLETNY, więc dostaje orientacyjne ceny netto (zł, listopad 2026,
+ * średnia półka) — tylko w swoim cenniku, domyślny zostaje bez zmian.
+ *
+ * SPD zależy od klasy aparatu w przykładzie: T1+T2 (dom z przyłączem napowietrznym) kosztuje
+ * kilka razy więcej niż T2 (mieszkanie w bloku).
+ */
+export function cenyPrzykladu(klasaSpd: "T1+T2" | "T2"): ProjectPayload["prices"] {
+  return {
+    ...DEFAULT_PRICES,
+    ladowarkaEV: 2500, // wallbox 11 kW z kablem
+    oprawa: 90, // plafon / oczko LED
+    napedRolety: 300, // silnik rurowy
+    szafkaTeletech: 250, // podtynkowa skrzynka multimedialna
+    rcdB: 1400, // RCD typu B 4P 40 A
+    spd: klasaSpd === "T1+T2" ? 550 : 200,
+    robocizna: 90, // za punkt instalacyjny
+  };
+}
+
+/**
  * Wszystko, co w KAŻDYM przykładzie jest takie samo — od cennika po znacznik
  * `projektPrzykladowy`. Plik przykładu podaje tylko to, czym się od innych różni:
  * rysunek, listę kondygnacji i trzy napisy.
@@ -125,7 +151,7 @@ export function bazaPayloadu(opis: {
     // autozapisie. Przykłady stoją na czystej siatce w skali `MANUAL_DRAW_SCALE_MPU`.
     bgImages: {},
     scales: Object.fromEntries(opis.floors.map((f) => [f.id, MANUAL_DRAW_SCALE_MPU])),
-    prices: { ...DEFAULT_PRICES },
+    prices: cenyPrzykladu(opis.spd.klasa),
     costOverrides: {},
     qtyOverrides: {},
     warunkiDoboru: WARUNKI_DOBORU_DOMYSLNE,
