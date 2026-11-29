@@ -9,7 +9,10 @@ import { test, expect } from "@playwright/test";
  */
 test("Tab po kalkulatorze: każdy zatrzymany element ma pierścień w kolorze głównym", async ({ page }) => {
   await page.goto("/kalkulatory/obwod?tryb=przekroj");
-  await expect(page.getByRole("heading", { name: "Dobór obwodu" })).toBeVisible();
+  // Nagłówek należy do samego kalkulatora, a ten jest osobnym, leniwie ładowanym kawałkiem
+  // kodu — Dobór obwodu największym; pod obciążeniem serwer deweloperski kompiluje go
+  // na zimno dłużej niż domyślne 5 s.
+  await expect(page.getByRole("heading", { name: "Dobór obwodu" })).toBeVisible({ timeout: 15_000 });
   await page.locator("body").click({ position: { x: 1, y: 1 } });
   const bezPierscienia: string[] = [];
   const zatrzymane: { opis: string; etykieta: string; pole: boolean }[] = [];

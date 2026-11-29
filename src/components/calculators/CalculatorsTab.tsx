@@ -1,28 +1,62 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from "react";
 import { useCalculatorsStore, type CalcId, type TrybObwodu } from "@/store/useCalculatorsStore";
 import { useRoute } from "@/hooks/useRoute";
 import { dopasujParam } from "@/lib/routing";
-import { KalkulatorImpedancji } from "./KalkulatorImpedancji";
-import { KalkulatorKompensacji } from "./KalkulatorKompensacji";
-import { KalkulatorPeN } from "./KalkulatorPeN";
-import { KalkulatorSPD } from "./KalkulatorSPD";
-import { KalkulatorDoboruObwodu } from "./KalkulatorDoboruObwodu";
-import { KalkulatorBilansuMocy } from "./KalkulatorBilansuMocy";
-import { KalkulatorRCD } from "./KalkulatorRCD";
-import { KalkulatorPetli } from "./KalkulatorPetli";
-import { KalkulatorUziemieniaTT } from "./KalkulatorUziemieniaTT";
-import { KalkulatorOswietlenia } from "./KalkulatorOswietlenia";
-import { KalkulatorEV } from "./KalkulatorEV";
-import { KalkulatorPV } from "./KalkulatorPV";
-import { KalkulatorSilnika } from "./KalkulatorSilnika";
-import { KalkulatorBilansuFaz } from "./KalkulatorBilansuFaz";
-import { KalkulatorUziomu } from "./KalkulatorUziomu";
-import { KalkulatorZwarcia } from "./KalkulatorZwarcia";
-import { KalkulatorDlugosci } from "./KalkulatorDlugosci";
-import { KalkulatorSpadku } from "./KalkulatorSpadku";
-import { KalkulatorWkladkiGG } from "./KalkulatorWkladkiGG";
 import { EkranStartowy, ListaKalkulatorow, SzukajkaKalkulatorow, WyborKalkulatoraMobile } from "./NawigacjaKalkulatorow";
 import { filtruj, type GrupaId } from "@/lib/calc/grupy";
+
+/**
+ * Każdy kalkulator to OSOBNY kawałek kodu, ładowany dopiero po wybraniu.
+ *
+ * Wcześniej zakładka ściągała wszystkie dziewiętnaście naraz — 67 kB gz jednym kawałkiem —
+ * choć na ekranie stoi zawsze najwyżej jeden, a ekran startowy (kafelki) nie potrzebuje
+ * żadnego (przegląd 21.11.2026, pkt 3). Podział był możliwy dopiero po #313, gdy każdy
+ * kalkulator dostał własny plik.
+ *
+ * Identyfikatory dawnych kalkulatorów (`przekroj`, `zabezpieczenie`, `wlz`, `pelnyDobor`)
+ * nie mają tu wpisu — `activeCalc` przechodzi przez `STARE_ADRESY`
+ * i wskazuje już `obwod`.
+ */
+const KALKULATORY: Partial<Record<CalcId, LazyExoticComponent<ComponentType<{ label: string }>>>> = {
+  obwod: lazy(() => import("./KalkulatorDoboruObwodu").then((m) => ({ default: m.KalkulatorDoboruObwodu }))),
+  gGWkladka: lazy(() => import("./KalkulatorWkladkiGG").then((m) => ({ default: m.KalkulatorWkladkiGG }))),
+  spadek: lazy(() => import("./KalkulatorSpadku").then((m) => ({ default: m.KalkulatorSpadku }))),
+  dlugosc: lazy(() => import("./KalkulatorDlugosci").then((m) => ({ default: m.KalkulatorDlugosci }))),
+  zwarcie: lazy(() => import("./KalkulatorZwarcia").then((m) => ({ default: m.KalkulatorZwarcia }))),
+  uziom: lazy(() => import("./KalkulatorUziomu").then((m) => ({ default: m.KalkulatorUziomu }))),
+  bilansFaz: lazy(() => import("./KalkulatorBilansuFaz").then((m) => ({ default: m.KalkulatorBilansuFaz }))),
+  silnik: lazy(() => import("./KalkulatorSilnika").then((m) => ({ default: m.KalkulatorSilnika }))),
+  impedancja: lazy(() => import("./KalkulatorImpedancji").then((m) => ({ default: m.KalkulatorImpedancji }))),
+  peN: lazy(() => import("./KalkulatorPeN").then((m) => ({ default: m.KalkulatorPeN }))),
+  spd: lazy(() => import("./KalkulatorSPD").then((m) => ({ default: m.KalkulatorSPD }))),
+  pv: lazy(() => import("./KalkulatorPV").then((m) => ({ default: m.KalkulatorPV }))),
+  ev: lazy(() => import("./KalkulatorEV").then((m) => ({ default: m.KalkulatorEV }))),
+  kompensacja: lazy(() => import("./KalkulatorKompensacji").then((m) => ({ default: m.KalkulatorKompensacji }))),
+  moc: lazy(() => import("./KalkulatorBilansuMocy").then((m) => ({ default: m.KalkulatorBilansuMocy }))),
+  petla: lazy(() => import("./KalkulatorPetli").then((m) => ({ default: m.KalkulatorPetli }))),
+  uziemienieTT: lazy(() => import("./KalkulatorUziemieniaTT").then((m) => ({ default: m.KalkulatorUziemieniaTT }))),
+  oswietlenie: lazy(() => import("./KalkulatorOswietlenia").then((m) => ({ default: m.KalkulatorOswietlenia }))),
+  rcd: lazy(() => import("./KalkulatorRCD").then((m) => ({ default: m.KalkulatorRCD }))),
+};
+
+/** Szkielet o wysokości typowej karty kalkulatora — strona nie skacze, gdy przyjdzie treść. */
+function KalkulatorLeniwy({ id, label }: { id: CalcId | null; label: string }) {
+  const Kalkulator = id ? KALKULATORY[id] : undefined;
+  if (!Kalkulator) return null;
+  return (
+    <Suspense
+      fallback={
+        <div role="status" aria-label="Wczytywanie kalkulatora" className="pe-card space-y-3 p-5">
+          <span className="sr-only">Wczytywanie…</span>
+          <div className="pe-szkielet h-6 w-1/3 rounded-card motion-safe:animate-pulse" />
+          <div className="pe-szkielet h-40 w-full rounded-card motion-safe:animate-pulse" />
+        </div>
+      }
+    >
+      <Kalkulator label={label} />
+    </Suspense>
+  );
+}
 
 /**
  * Kolejność grupowana wg fazy pracy elektryka, nie wg tego, kiedy który kalkulator
@@ -317,43 +351,7 @@ export function CalculatorsTab() {
             data-karta-kalkulatora
             className="motion-safe:animate-przenikanie-szybko"
           >
-          {activeCalc === "obwod" && <KalkulatorDoboruObwodu label={active.label} />}
-
-          {activeCalc === "gGWkladka" && <KalkulatorWkladkiGG label={active.label} />}
-
-          {activeCalc === "spadek" && <KalkulatorSpadku label={active.label} />}
-
-          {activeCalc === "dlugosc" && <KalkulatorDlugosci label={active.label} />}
-
-          {activeCalc === "zwarcie" && <KalkulatorZwarcia label={active.label} />}
-
-          {activeCalc === "uziom" && <KalkulatorUziomu label={active.label} />}
-
-          {activeCalc === "bilansFaz" && <KalkulatorBilansuFaz label={active.label} />}
-
-          {activeCalc === "silnik" && <KalkulatorSilnika label={active.label} />}
-
-          {activeCalc === "impedancja" && <KalkulatorImpedancji label={active.label} />}
-
-          {activeCalc === "peN" && <KalkulatorPeN label={active.label} />}
-
-          {activeCalc === "spd" && <KalkulatorSPD label={active.label} />}
-
-          {activeCalc === "pv" && <KalkulatorPV label={active.label} />}
-
-          {activeCalc === "ev" && <KalkulatorEV label={active.label} />}
-
-          {activeCalc === "kompensacja" && <KalkulatorKompensacji label={active.label} />}
-
-          {activeCalc === "moc" && <KalkulatorBilansuMocy label={active.label} />}
-
-          {activeCalc === "petla" && <KalkulatorPetli label={active.label} />}
-
-          {activeCalc === "uziemienieTT" && <KalkulatorUziemieniaTT label={active.label} />}
-
-          {activeCalc === "oswietlenie" && <KalkulatorOswietlenia label={active.label} />}
-
-          {activeCalc === "rcd" && <KalkulatorRCD label={active.label} />}
+          <KalkulatorLeniwy id={activeCalc} label={active.label} />
           </div>
         </div>
       </div>

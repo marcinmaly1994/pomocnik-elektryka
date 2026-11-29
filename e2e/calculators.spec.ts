@@ -760,6 +760,9 @@ test("kalkulatory nie siegaja do rzutu, nawet gdy projekt ma gotowy obwod", asyn
   // Petla po WARTOSCIACH pol, nie po ich tresci: input nie ma tekstu, wiec filtr
   // `hasText` przechodzilby zawsze i niczego by nie pilnowal. Asercja na liczbie
   // pol pilnuje, zeby petla nie okazala sie pusta i przez to bezzebna.
+  // Najpierw czekamy na pierwsze pole: kazdy kalkulator to osobny, leniwie ladowany
+  // kawalek kodu, a `count()` to migawka bez czekania.
+  await expect(nazwy.first()).toBeVisible();
   expect(await nazwy.count()).toBeGreaterThan(0);
   for (const nazwa of await nazwy.all()) {
     expect(await nazwa.inputValue()).not.toMatch(/Obwód/);
