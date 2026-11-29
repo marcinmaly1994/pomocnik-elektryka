@@ -3,6 +3,7 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { toBladPobraniaKodu, wolnoPrzeladowac } from "@/lib/bledyModulu";
 import { zapiszTerazLokalnie } from "@/store/useProjectStore";
 import { WERSJA_BUILDU } from "virtual:wersja-buildu";
+import { zglosBlad } from "@/lib/zglaszanieBledow";
 
 /**
  * Ostatnia linia obrony przed BIAŁYM EKRANEM.
@@ -52,7 +53,11 @@ export class ErrorBoundary extends Component<Props, State> {
       // więc bez tego ostatnie zmiany zniknęłyby razem z kartą.
       zapiszTerazLokalnie();
       window.location.reload();
+      return;
     }
+    // Zgłaszamy tylko awarie, które użytkownik naprawdę zobaczył — samoczynnie
+    // wyleczone przeładowaniem (wyżej) są oczekiwanym skutkiem wdrożenia.
+    zglosBlad("widok", blad);
   }
 
   render() {

@@ -5,6 +5,7 @@ import { PodgladUdostepnienia } from "./components/PodgladUdostepnienia";
 import { udostepnienieZAdresu } from "./lib/udostepnianie";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { zarejestrujServiceWorker } from "./lib/rejestracjaSW";
+import { podepnijZglaszanieBledow } from "./lib/zglaszanieBledow";
 /**
  * Kroje pisma — WCZYTYWANE, a nie tylko nazwane.
  *
@@ -56,6 +57,9 @@ import "./index.css";
  * wystartował.
  */
 const udostepnienie = udostepnienieZAdresu(window.location.pathname);
+
+// Przed renderem, żeby złapać także błąd z pierwszego wyświetlenia poza Reactem.
+podepnijZglaszanieBledow();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
