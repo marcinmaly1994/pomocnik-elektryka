@@ -1,4 +1,4 @@
-import { Cookie, Database, HardDrive, Link2, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { Bug, Cookie, Database, HardDrive, Link2, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { AdresKontaktowy, BanerSzkicu, DoUzupelnienia, MetryczkaDokumentu, Sekcja } from "./wspolne";
 import { USLUGODAWCA } from "./daneUslugodawcy";
 
@@ -30,7 +30,8 @@ export function PolitykaPrywatnosci() {
           Krótko, zanim przejdziemy do szczegółów:{" "}
           <strong className="text-ink">bez założenia konta ta aplikacja nie wysyła o tobie niczego na serwer.</strong>{" "}
           Projekt, który rysujesz, zostaje w pamięci twojej przeglądarki. Dopiero konto — zakładane dobrowolnie, po
-          to, żeby mieć dostęp do projektu z innego urządzenia — sprawia, że cokolwiek trafia do chmury.
+          to, żeby mieć dostęp do projektu z innego urządzenia — sprawia, że cokolwiek trafia do chmury. Jedyny
+          wyjątek to krótki raport, gdy aplikacja się zepsuje — bez projektu i bez danych o tobie (opis niżej).
         </p>
 
         <Sekcja ikona={Cookie} tytul="Ciasteczka i śledzenie">
@@ -55,7 +56,8 @@ export function PolitykaPrywatnosci() {
             <li>twój projekt instalacji — rzut, pomieszczenia, osprzęt, obwody, kosztorys i wgrany podkład;</li>
             <li>dane wpisane w kalkulatorach i w protokołach pomiarowych;</li>
             <li>ustawienia widoku — zwinięte panele, przypięcia, to, czy przewodnik był już pokazany;</li>
-            <li>token sesji, jeśli jesteś zalogowany — po to, żeby odświeżenie strony nie wylogowywało.</li>
+            <li>token sesji, jeśli jesteś zalogowany — po to, żeby odświeżenie strony nie wylogowywało;</li>
+            <li>licznik dzisiejszych raportów o błędach — żeby jedna przeglądarka nie wysłała ich więcej niż kilka.</li>
           </ul>
           <p>
             Ta pamięć należy do ciebie i do twojej przeglądarki — nie mamy do niej wglądu. Wyczyszczenie danych
@@ -88,6 +90,20 @@ export function PolitykaPrywatnosci() {
             Podstawą prawną jest wykonanie umowy o świadczenie usługi konta (art. 6 ust. 1 lit. b RODO), a dla logów
             — prawnie uzasadniony interes w utrzymaniu bezpieczeństwa serwisu (art. 6 ust. 1 lit. f RODO). Podanie
             danych jest dobrowolne, ale bez adresu e-mail nie da się prowadzić konta.
+          </p>
+        </Sekcja>
+
+        <Sekcja ikona={Bug} tytul="Raporty o błędach">
+          <p>
+            Gdy w aplikacji wystąpi błąd, przeglądarka wysyła na serwer krótki raport — z kontem czy bez. Zawiera
+            wyłącznie: treść komunikatu błędu i miejsce w kodzie, w którym wystąpił, adres podstrony (bez
+            identyfikatorów i parametrów), wersję aplikacji, nazwę i wersję przeglądarki oraz czas zdarzenia.{" "}
+            <strong className="text-ink">Nie zawiera projektu, adresu e-mail ani identyfikatora konta.</strong>{" "}
+            Jedna przeglądarka wysyła najwyżej kilka raportów dziennie.
+          </p>
+          <p>
+            Raporty służą wyłącznie do naprawiania błędów — podstawą jest prawnie uzasadniony interes w utrzymaniu
+            działającej usługi (art. 6 ust. 1 lit. f RODO). Przechowujemy je w Supabase przez 90 dni.
           </p>
         </Sekcja>
 
@@ -130,7 +146,7 @@ export function PolitykaPrywatnosci() {
           <ul className="ml-4 list-disc space-y-1">
             <li>
               <strong className="text-ink">Supabase</strong> — baza danych i obsługa kont. Tu leżą twój adres e-mail,
-              zapisane projekty i udostępnione pliki PDF. Serwery: <DoUzupelnienia>{USLUGODAWCA.regionDanych}</DoUzupelnienia>.
+              zapisane projekty, udostępnione pliki PDF i raporty o błędach. Serwery: <DoUzupelnienia>{USLUGODAWCA.regionDanych}</DoUzupelnienia>.
             </li>
             <li>
               <strong className="text-ink">Cloudflare</strong> — hosting strony i jej dostarczanie. Przetwarza
@@ -158,7 +174,7 @@ export function PolitykaPrywatnosci() {
             konta → <strong className="text-ink">Ustawienia konta</strong> →{" "}
             <strong className="text-ink">Usuń konto</strong>. Kasowane są wtedy projekty, udostępnione pliki i samo konto —
             bezpowrotnie i bez pytania nas o zgodę. Dane z przeglądarki usuwa wyczyszczenie danych witryny. Logi
-            serwera zacierają się automatycznie po kilkudziesięciu dniach.
+            serwera zacierają się automatycznie po kilkudziesięciu dniach, a raporty o błędach — po 90 dniach.
           </p>
         </Sekcja>
 
